@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Sweep Config",
+  "type": "object",
+  "required": ["project", "parameter_units", "parameters"],
+  "properties": {
+    "project": {
+      "type": "object",
+      "required": ["name", "topology", "target_vout_v", "sample_rate_hz", "duration_s"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "topology": { "type": "string", "minLength": 1 },
+        "target_vout_v": { "type": "number", "exclusiveMinimum": 0 },
+        "sample_rate_hz": { "type": "number", "exclusiveMinimum": 0 },
+        "duration_s": { "type": "number", "exclusiveMinimum": 0 }
+      },
+      "additionalProperties": false
+    },
+    "parameter_units": {
+      "type": "object",
+      "required": [
+        "vin_v",
+        "load_kw",
+        "switching_freq_hz",
+        "phase_shift_deg",
+        "dead_time_ns",
+        "leakage_inductance_uh"
+      ],
+      "properties": {
+        "vin_v": { "type": "string", "minLength": 1 },
+        "load_kw": { "type": "string", "minLength": 1 },
+        "switching_freq_hz": { "type": "string", "minLength": 1 },
+        "phase_shift_deg": { "type": "string", "minLength": 1 },
+        "dead_time_ns": { "type": "string", "minLength": 1 },
+        "leakage_inductance_uh": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "parameters": {
+      "type": "object",
+      "required": [
+        "vin_v",
+        "load_kw",
+        "switching_freq_hz",
+        "phase_shift_deg",
+        "dead_time_ns",
+        "leakage_inductance_uh"
+      ],
+      "properties": {
+        "vin_v": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1
+        },
+        "load_kw": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1
+        },
+        "switching_freq_hz": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1
+        },
+        "phase_shift_deg": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1
+        },
+        "dead_time_ns": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1
+        },
+        "leakage_inductance_uh": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

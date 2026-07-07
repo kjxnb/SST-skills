@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sst-simulation-report-skill"
+version = "0.1.0"
+description = "Python-only SST simulation report automation skill MVP"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "pandas",
+  "numpy",
+  "pyyaml",
+  "jsonschema",
+  "jinja2",
+  "matplotlib",
+  "python-dateutil",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

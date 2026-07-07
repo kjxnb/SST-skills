@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Parameter Bounds",
+  "type": "object",
+  "required": [
+    "vin_v",
+    "load_kw",
+    "switching_freq_hz",
+    "phase_shift_deg",
+    "dead_time_ns",
+    "leakage_inductance_uh"
+  ],
+  "properties": {
+    "vin_v": { "$ref": "#/$defs/boundary" },
+    "load_kw": { "$ref": "#/$defs/boundary" },
+    "switching_freq_hz": { "$ref": "#/$defs/boundary" },
+    "phase_shift_deg": { "$ref": "#/$defs/boundary" },
+    "dead_time_ns": { "$ref": "#/$defs/boundary" },
+    "leakage_inductance_uh": { "$ref": "#/$defs/boundary" }
+  },
+  "$defs": {
+    "boundary": {
+      "type": "object",
+      "required": ["min", "max", "unit"],
+      "properties": {
+        "min": { "type": "number" },
+        "max": { "type": "number" },
+        "unit": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

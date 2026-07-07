@@ -1,0 +1,20 @@
+efficiency:
+  warning_below: 0.965
+  fail_below: 0.950
+vout_ripple_pct:
+  warning_above: 0.030
+  fail_above: 0.050
+overshoot_pct:
+  warning_above: 0.050
+  fail_above: 0.100
+steady_error_pct:
+  warning_above: 0.020
+  fail_above: 0.050
+peak_current_a:
+  warning_above: 250
+  fail_above: 300
+max_temp_c:
+  warning_above: 85
+  fail_above: 100
+protection_triggered:
+  fail_if_true: true

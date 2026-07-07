@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "KPI Rules",
+  "type": "object",
+  "required": [
+    "efficiency",
+    "vout_ripple_pct",
+    "overshoot_pct",
+    "steady_error_pct",
+    "peak_current_a",
+    "max_temp_c",
+    "protection_triggered"
+  ],
+  "properties": {
+    "efficiency": { "$ref": "#/$defs/lower_is_bad_rule" },
+    "vout_ripple_pct": { "$ref": "#/$defs/higher_is_bad_rule" },
+    "overshoot_pct": { "$ref": "#/$defs/higher_is_bad_rule" },
+    "steady_error_pct": { "$ref": "#/$defs/higher_is_bad_rule" },
+    "peak_current_a": { "$ref": "#/$defs/higher_is_bad_rule" },
+    "max_temp_c": { "$ref": "#/$defs/higher_is_bad_rule" },
+    "protection_triggered": {
+      "type": "object",
+      "required": ["fail_if_true"],
+      "properties": {
+        "fail_if_true": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "$defs": {
+    "lower_is_bad_rule": {
+      "type": "object",
+      "required": ["warning_below", "fail_below"],
+      "properties": {
+        "warning_below": { "type": "number" },
+        "fail_below": { "type": "number" }
+      },
+      "additionalProperties": false
+    },
+    "higher_is_bad_rule": {
+      "type": "object",
+      "required": ["warning_above", "fail_above"],
+      "properties": {
+        "warning_above": { "type": "number" },
+        "fail_above": { "type": "number" }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
