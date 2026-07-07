@@ -17,6 +17,8 @@ def test_package_skill_creates_runtime_dist_bundle():
 	assert summary["non_empty_reference_files"] > 0
 	assert summary["frontmatter_name"] == RUNTIME_ROOT_NAME
 	assert summary["frontmatter_description_length"] >= 50
+	assert summary["outputs_included"] is False
+	assert summary["examples_included"] is False
 
 	required_paths = [
 		dist_root / "SKILL.md",
@@ -26,14 +28,21 @@ def test_package_skill_creates_runtime_dist_bundle():
 		dist_root / "scripts",
 		dist_root / "adapters",
 		dist_root / "templates",
-		dist_root / "examples",
 		dist_root / "scripts" / "run_pipeline.py",
-		dist_root / "examples" / "sweep_config.yaml",
-		dist_root / "examples" / "parameter_bounds.yaml",
-		dist_root / "examples" / "kpi_rules.yaml",
 	]
 	for path in required_paths:
 		assert path.exists(), f"Missing runtime path: {path}"
+	assert not (dist_root / "examples").exists()
+
+
+def test_package_skill_include_examples_only_when_explicitly_requested():
+	dist_root, summary = package_skill(PROJECT_ROOT, include_examples=True)
+	assert summary["examples_included"] is True
+	assert summary["required_examples"] == 3
+	assert (dist_root / "examples").exists()
+	assert (dist_root / "examples" / "sweep_config.yaml").exists()
+	assert (dist_root / "examples" / "parameter_bounds.yaml").exists()
+	assert (dist_root / "examples" / "kpi_rules.yaml").exists()
 
 
 def test_package_skill_dist_skill_md_has_valid_frontmatter():
@@ -74,15 +83,16 @@ def test_package_skill_excludes_dev_assets_from_dist():
 
 def test_runtime_dist_pipeline_runs_independently_and_generates_report():
 	dist_root, _ = package_skill(PROJECT_ROOT)
+	inputs_root = PROJECT_ROOT / "examples"
 	command = [
 		sys.executable,
 		"scripts/run_pipeline.py",
 		"--config",
-		"examples/sweep_config.yaml",
+		str(inputs_root / "sweep_config.yaml"),
 		"--bounds",
-		"examples/parameter_bounds.yaml",
+		str(inputs_root / "parameter_bounds.yaml"),
 		"--rules",
-		"examples/kpi_rules.yaml",
+		str(inputs_root / "kpi_rules.yaml"),
 		"--output-dir",
 		"outputs",
 		"--clean",
@@ -96,3 +106,11 @@ def test_runtime_dist_pipeline_runs_independently_and_generates_report():
 	assert "Mock simulation is only for workflow validation." in report_text
 	assert not (dist_root / "tests").exists()
 	assert not (dist_root / "evals").exists()
+
+
+def test_runtime_dist_skill_md_contains_examples_input_policy():
+	dist_root, _ = package_skill(PROJECT_ROOT)
+	skill_text = (dist_root / "SKILL.md").read_text(encoding="utf-8")
+	assert "Do not use ./examples" in skill_text
+	assert "--allow-examples" in skill_text
+	assert "Strict Input Policy (Production Runtime)" in skill_text

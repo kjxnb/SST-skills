@@ -44,7 +44,6 @@ def test_skill_md_contains_markdown_resource_links():
 	text = (PROJECT_ROOT / "SKILL.md").read_text(encoding="utf-8")
 	assert "](./references/" in text, "Expected Markdown links to references/"
 	assert "](./scripts/" in text, "Expected Markdown links to scripts/"
-	assert "](./examples/" in text, "Expected Markdown links to examples/"
 
 
 def test_skill_md_contains_required_sections():
@@ -67,6 +66,15 @@ def test_skill_md_contains_required_sections():
 	]
 	for section in required_sections:
 		assert section in skill_text
+
+
+def test_skill_md_contains_examples_gate_policy_terms():
+	skill_text = (PROJECT_ROOT / "SKILL.md").read_text(encoding="utf-8")
+	assert "Do not use ./examples" in skill_text
+	assert "--allow-examples" in skill_text
+	assert "Strict Input Policy (Production Runtime)" in skill_text
+	assert "Do not infer missing input paths from workspace files." in skill_text
+	assert "Production runtime package does not include examples." in skill_text
 
 
 def test_reference_files_are_non_empty_and_have_purpose_and_when_to_read():

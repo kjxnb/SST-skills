@@ -54,8 +54,14 @@ pip install -r requirements.txt
 ## One-Command Pipeline
 
 ```bash
-python scripts/run_pipeline.py --config examples/sweep_config.yaml --bounds examples/parameter_bounds.yaml --rules examples/kpi_rules.yaml --output-dir outputs --clean
+python scripts/run_pipeline.py --config examples/sweep_config.yaml --bounds examples/parameter_bounds.yaml --rules examples/kpi_rules.yaml --output-dir outputs --clean --allow-examples
 ```
+
+Production usage policy:
+
+- Do not use `--allow-examples` for formal engineering runs.
+- Formal runs must use user/engineer-provided config, bounds, and rules files.
+- `examples/` and mock outputs are only for demo or smoke-test workflows.
 
 ## Eval Harness
 

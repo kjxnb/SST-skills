@@ -23,6 +23,7 @@ from scripts.check_rules import check_rules
 from scripts.compute_kpis import compute_kpis
 from scripts.generate_report import generate_report
 from scripts.parse_results import parse_results
+from scripts.run_pipeline import enforce_input_selection_policy
 from scripts.simulate_sst_mock import simulate_sst_mock
 from scripts.validate_parameters import validate_parameters
 
@@ -314,10 +315,22 @@ def render_eval_report(results: list[ScenarioResult], report_path: Path) -> Path
 	return report_path
 
 
-def run_evals(scenarios_path: str | Path = DEFAULT_SCENARIOS_PATH, output_root: str | Path = DEFAULT_OUTPUT_ROOT, report_path: str | Path = DEFAULT_REPORT_PATH) -> tuple[Path, list[ScenarioResult]]:
+def run_evals(
+	scenarios_path: str | Path = DEFAULT_SCENARIOS_PATH,
+	output_root: str | Path = DEFAULT_OUTPUT_ROOT,
+	report_path: str | Path = DEFAULT_REPORT_PATH,
+	allow_examples: bool = True,
+) -> tuple[Path, list[ScenarioResult]]:
 	scenario_file = Path(scenarios_path)
 	output_root_path = Path(output_root)
 	report_output_path = Path(report_path)
+	# Eval harness is an explicit demo/smoke-test flow and must opt in for examples inputs.
+	enforce_input_selection_policy(
+		config=scenario_file,
+		bounds=DEFAULT_BOUNDS_PATH,
+		rules=DEFAULT_RULES_PATH,
+		allow_examples=allow_examples,
+	)
 	scenarios = load_jsonl(scenario_file)
 	results: list[ScenarioResult] = []
 
@@ -361,7 +374,7 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> None:
 	args = parse_args()
-	report_path, results = run_evals(args.scenarios, args.output_root, args.report)
+	report_path, results = run_evals(args.scenarios, args.output_root, args.report, allow_examples=True)
 	failed = [result for result in results if result.status == "FAIL"]
 	print(f"Eval report written to {report_path}")
 	print(f"Total scenarios: {len(results)}")

@@ -16,10 +16,30 @@
 
 Recommended defaults:
 
-- examples/sweep_config.yaml
-- examples/parameter_bounds.yaml
-- examples/kpi_rules.yaml
-- outputs/
+- user-provided sweep config path
+- user-provided parameter bounds path
+- user-provided KPI rules path
+- user-confirmed output directory
+
+Input selection policy:
+
+- Do not use ./examples as default input.
+- If any required path is missing, ask follow-up questions and stop.
+- Do not search for bundled example files in production runtime.
+- Do not infer missing input paths from workspace files.
+- Use `./examples/` only after user explicitly confirms demo/example/smoke-test intent in development repository.
+- Any pipeline command that uses `./examples/` must include `--allow-examples`.
+- `./examples/` and mock outputs cannot be treated as final SST engineering conclusions.
+
+Production runtime policy:
+
+- Register Copilot with production runtime package only.
+- Production runtime package does not include `examples/`.
+- Demo/smoke test with `examples/` must run in development repository, not in production-registered runtime package.
+
+Standard missing-input reply:
+
+- 请提供 sweep_config.yaml、parameter_bounds.yaml、kpi_rules.yaml 和输出目录。收到后我再运行 pipeline。
 
 ## Recommended Invocation Order
 
@@ -31,9 +51,16 @@ Recommended defaults:
 
 ## One-Command Pipeline
 
+Development demo command only:
+
 ```bash
-python scripts/run_pipeline.py --config examples/sweep_config.yaml --bounds examples/parameter_bounds.yaml --rules examples/kpi_rules.yaml --output-dir outputs --clean
+python scripts/run_pipeline.py --config examples/sweep_config.yaml --bounds examples/parameter_bounds.yaml --rules examples/kpi_rules.yaml --output-dir outputs --clean --allow-examples
 ```
+
+Production usage:
+
+- Do not use examples in production runtime package.
+- Run pipeline only after user provides all four required inputs.
 
 ## Result File Interpretation
 
@@ -61,6 +88,11 @@ If required files are missing, ask directly and stop execution:
 Trigger this skill when the user asks for SST pipeline execution, KPI/rule analysis, report generation, or deterministic eval checks.
 
 Do not trigger this skill for unrelated coding work, pure theory discussion, or final safety certification decisions.
+
+## Smoke Test Classes
+
+- A. production strict test: missing inputs must trigger follow-up questions only; do not run pipeline.
+- B. dev demo test: only when user explicitly requests demo/smoke mode, run with examples and `--allow-examples` in development repository.
 
 ## Example Dialogues
 

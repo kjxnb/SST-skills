@@ -53,6 +53,28 @@ Required inputs:
 - KPI rules YAML (warning/fail thresholds and protection rule);
 - writable output directory.
 
+Input Selection Policy:
+
+- Prioritize user-provided `config`, `bounds`, `rules`, and `output-dir` paths.
+- If any required path is missing, ask follow-up questions and stop before running pipeline.
+- Do not use ./examples by default.
+- Use `./examples/` only when the user explicitly requests demo/example/smoke-test/skill-validation mode.
+- When `./examples/` is used, pipeline invocation must include `--allow-examples`.
+- Example inputs and mock outputs are not real SST engineering conclusions.
+
+Strict Input Policy (Production Runtime):
+
+- If the user does not provide `config`, `bounds`, `rules`, and `output-dir`, do not run pipeline.
+- Do not search for or use bundled example files.
+- Do not infer missing input paths from workspace files.
+- Ask the user to provide:
+	1. `sweep_config.yaml`
+	2. `parameter_bounds.yaml`
+	3. `kpi_rules.yaml`
+	4. output directory
+- If the user says they do not want to use example files, stop and wait for user-provided files.
+- Production runtime package does not include examples.
+
 If input files are missing or unclear, ask targeted follow-up questions before running:
 
 - "Please provide the path to sweep config YAML."
@@ -94,12 +116,6 @@ Reference documents:
 - [Safety rules](./references/safety_rules.md)
 - [Safety boundaries](./references/safety_boundaries.md)
 - [Engineer questions](./references/engineer_questions.md)
-
-Example inputs:
-
-- [Example sweep config](./examples/sweep_config.yaml)
-- [Example parameter bounds](./examples/parameter_bounds.yaml)
-- [Example KPI rules](./examples/kpi_rules.yaml)
 
 ## References and When to Consult Them
 
@@ -157,6 +173,7 @@ Skill execution is acceptable when:
 ## Safety Rules
 
 - Mock simulation outputs are for workflow validation only and are not engineering conclusions.
+- `./examples/` inputs and mock outputs cannot be used as final SST project conclusions.
 - Any case with FAIL or `protection_triggered=True` must enter engineer review.
 - The skill must not auto-approve safety-critical compliance decisions.
 - The skill must not alter protection logic, control strategy, or golden model artifacts automatically.
